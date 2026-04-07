@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mediflow Nexus Pro | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#0b0f1a] text-slate-200 flex h-screen overflow-hidden font-['Inter']">
+
+    <aside class="w-72 border-r border-white/5 bg-[#0d121f] p-6 flex flex-col">
+        <div class="flex items-center gap-3 mb-10 px-2">
+            <div class="bg-teal-500 p-2 rounded-lg shadow-lg shadow-teal-500/20">
+                <i data-lucide="activity" class="text-white w-6 h-6"></i>
+            </div>
+            <h1 class="text-xl font-black tracking-tighter text-white uppercase">MEDIFLOW<span class="text-teal-500">NEXUS</span></h1>
+        </div>
+        
+        <nav class="space-y-1 flex-grow">
+            <button onclick="switchTab('dash')" class="nav-link active" id="btn-dash"><i data-lucide="layout-grid"></i> Command Center</button>
+            <button onclick="switchTab('staff')" class="nav-link" id="btn-staff"><i data-lucide="user-plus"></i> Staff Entry</button>
+            <button onclick="switchTab('analytics')" class="nav-link" id="btn-analytics"><i data-lucide="bar-chart-big"></i> Live Analytics</button>
+        </nav>
+
+        <div class="glass-card p-4 mt-auto border-teal-500/20">
+            <p class="text-[10px] text-teal-400 font-bold uppercase mb-1">Lead Developer</p>
+            <p class="text-xs text-white font-medium">Keerthana C E</p>
+        </div>
+    </aside>
+
+    <main class="flex-grow flex flex-col relative">
+        <header class="h-20 border-b border-white/5 flex items-center justify-between px-8 bg-[#0d121f]/80 backdrop-blur-md">
+            <div class="flex gap-10">
+                <div>
+                    <p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Total Units Saved</p>
+                    <p id="stat-total-saved" class="text-2xl font-black text-teal-500">0</p>
+                </div>
+                <div class="border-l border-white/10 pl-10">
+                    <p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Active Requests</p>
+                    <p id="stat-active-req" class="text-2xl font-black text-blue-500">0</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-white/5 p-2 px-4 rounded-full border border-white/10">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+                </span>
+                <span class="text-[10px] font-bold tracking-widest text-slate-300 uppercase">Nexus Live</span>
+            </div>
+        </header>
+
+        <div class="flex-grow overflow-y-auto p-8 custom-scrollbar">
+            
+            <div id="tab-dash" class="tab-content grid grid-cols-12 gap-6">
+                <div class="col-span-12 lg:col-span-8 space-y-6">
+                    <div class="glass-card p-4 h-[400px] border-teal-500/10">
+                        <div id="map" class="w-full h-full rounded-xl"></div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-[10px] font-black uppercase text-slate-500 tracking-widest">Expiry Monitoring Ledger</h3>
+                            <span class="text-[9px] bg-teal-500/10 text-teal-400 px-2 py-1 rounded border border-teal-500/20">REAL-TIME SYNC</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-white/5">
+                                        <th class="pb-4 text-[10px] text-slate-500 uppercase font-bold">Medicine Batch</th>
+                                        <th class="pb-4 text-[10px] text-slate-500 uppercase font-bold">Current Center</th>
+                                        <th class="pb-4 text-[10px] text-slate-500 uppercase font-bold">Qty</th>
+                                        <th class="pb-4 text-[10px] text-slate-500 uppercase font-bold">Expiry Date</th>
+                                        <th class="pb-4 text-[10px] text-slate-500 uppercase font-bold">Nexus Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expiry-table-body" class="divide-y divide-white/5">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-12 lg:col-span-4 space-y-6">
+                    <div class="glass-card p-6 min-h-[300px] flex flex-col">
+                        <h3 class="text-[10px] font-black uppercase text-slate-500 mb-6 tracking-widest">Stock Category Mix</h3>
+                        <div class="flex-grow relative flex items-center justify-center">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <h3 class="text-[10px] font-black uppercase text-slate-500 mb-4 tracking-widest">Urgent Marketplace</h3>
+                        <div id="market-list" class="space-y-3 max-h-80 overflow-y-auto pr-2 custom-scrollbar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-staff" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto glass-card p-10 border-teal-500/20 shadow-2xl">
+                    <h2 class="text-2xl font-black text-white mb-2">Inventory Registry</h2>
+                    <p class="text-slate-400 mb-8 text-sm">Update the global nexus with expiring stock details.</p>
+                    <form id="staff-form" class="grid grid-cols-2 gap-6">
+                        <div class="col-span-2">
+                            <label class="label">Item Name / Batch ID</label>
+                            <input type="text" id="in-name" class="input" placeholder="e.g. Humalog Insulin V04" required>
+                        </div>
+                        <div>
+                            <label class="label">Category</label>
+                            <select id="in-cat" class="input">
+                                <option value="Medicine">Medicine</option>
+                                <option value="Insulin">Insulin</option>
+                                <option value="Blood">Blood Unit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label">Quantity Available</label>
+                            <input type="number" id="in-qty" class="input" placeholder="Total Units" required>
+                        </div>
+                        <div>
+                            <label class="label">Expiry Date</label>
+                            <input type="date" id="in-expiry" class="input" required>
+                        </div>
+                        <div>
+                            <label class="label">Sending Center</label>
+                            <input type="text" id="in-center" class="input" placeholder="Hospital Name" required>
+                        </div>
+                        <button type="submit" class="col-span-2 bg-teal-500 hover:bg-teal-400 text-slate-900 font-black py-4 rounded-xl transition-all shadow-lg shadow-teal-500/20">
+                            BROADCAST TO NETWORK
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="tab-analytics" class="tab-content hidden">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-12 lg:col-span-8 glass-card p-8">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase mb-8">Supply vs. Distribution Demand</h3>
+                        <div class="h-[400px]"><canvas id="demandChart"></canvas></div>
+                    </div>
+                    <div class="col-span-12 lg:col-span-4 space-y-6">
+                        <div class="glass-card p-6 bg-gradient-to-br from-teal-500/10 to-transparent">
+                            <h4 class="text-[10px] font-bold text-slate-500 uppercase">Waste Prevention Rate</h4>
+                            <p class="text-5xl font-black text-white mt-2">98.2%</p>
+                            <div class="h-1 w-full bg-white/5 mt-4 rounded-full overflow-hidden">
+                                <div class="h-full bg-teal-500 w-[98%] shadow-[0_0_10px_#14b8a6]"></div>
+                            </div>
+                        </div>
+                        <div class="glass-card p-6">
+                            <h4 class="text-[10px] font-bold text-slate-500 uppercase">Avg Redistribution Time</h4>
+                            <p class="text-4xl font-black text-white mt-2">3.8 <span class="text-sm font-normal text-slate-500">HRS</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="claim-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4">
+        <div class="glass-card p-8 w-full max-w-md border-teal-500/50 shadow-[0_0_50px_rgba(20,184,166,0.15)]">
+            <h3 class="text-xl font-bold text-white mb-2">Initialize Distribution</h3>
+            <p id="modal-item-info" class="text-teal-400 text-[10px] font-bold uppercase mb-6"></p>
+            <input type="hidden" id="modal-item-id">
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="label">Receiving Center (Demand Source)</label>
+                    <input type="text" id="claim-dest" class="input" placeholder="e.g. City General Hospital">
+                </div>
+                <div>
+                    <label class="label">Amount Needed (Quantity)</label>
+                    <input type="number" id="claim-amount" class="input" placeholder="Enter amount needed">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button onclick="closeModal()" class="flex-grow bg-white/5 py-4 rounded-xl text-xs font-bold hover:bg-white/10 transition-all">CANCEL</button>
+                    <button onclick="processClaim()" class="flex-grow bg-teal-500 py-4 rounded-xl text-slate-900 font-black text-xs hover:bg-teal-400 transition-all">CONFIRM TRANSFER</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

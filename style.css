@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
+
+* { box-sizing: border-box; outline: none; }
+body { -webkit-font-smoothing: antialiased; }
+
+.nav-link {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.85rem 1.25rem; border-radius: 0.75rem;
+    color: #64748b; font-size: 0.875rem; font-weight: 600;
+    width: 100%; background: transparent; border: 1px solid transparent;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+}
+
+.nav-link:hover { background: rgba(255, 255, 255, 0.03); color: #f1f5f9; }
+
+.nav-link.active {
+    background: rgba(20, 184, 166, 0.1); color: #14b8a6;
+    border-color: rgba(20, 184, 166, 0.15);
+    box-shadow: 0 10px 20px -10px rgba(20, 184, 166, 0.3);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1.75rem;
+}
+
+.label {
+    display: block; font-size: 10px; font-weight: 900;
+    color: #475569; text-transform: uppercase;
+    letter-spacing: 0.15em; margin-bottom: 0.5rem;
+}
+
+.input {
+    width: 100%; background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0.85rem; padding: 0.85rem 1.25rem;
+    color: white; font-size: 0.875rem; transition: 0.3s;
+}
+
+.input:focus { border-color: #14b8a6; box-shadow: 0 0 15px rgba(20, 184, 166, 0.1); }
+
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.05); border-radius: 10px; }
+
+/* Modal Background */
+#claim-modal { transition: opacity 0.3s ease; }
